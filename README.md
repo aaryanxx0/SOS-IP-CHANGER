@@ -16,7 +16,7 @@ Many online services bucket usage by **public IP** — free tiers, rate limits, 
 
 ## Features
 
-- **One executable.** No installer, no Python, no dependencies.
+- **One executable.** No installer, no Python, no dependencies — ADB is included.
 - **Auto-detects** the phone, its model, Android version and serial — nothing is hardcoded.
 - **Probes capabilities** per device and picks the best toggle: `svc data` (mobile data) first, `cmd connectivity airplane-mode` as fallback.
 - **Verifies** the change against three independent IP services.
@@ -42,8 +42,10 @@ Many online services bucket usage by **public IP** — free tiers, rate limits, 
 | OS | Windows 10 or 11 (x64) |
 | Phone | Android 7+ with **USB debugging** enabled |
 | Cable | A USB cable that carries data, not charge-only |
-| ADB | Bundle-free: put `adb.exe` in `PATH` or in `C:\Android\platform-tools` |
+| ADB | **Bundled** — Android SDK Platform-Tools ship inside the exe. Nothing to install; an `adb` already on `PATH` is used first |
 | Network | The PC should be on the **phone's hotspot** (or USB tethering) so the phone is the uplink |
+
+> ADB is redistributed under the Apache-2.0 license — see [`platform-tools/NOTICE.txt`](platform-tools/NOTICE.txt). On first run it is unpacked to `%LOCALAPPDATA%\SOS IP\platform-tools`.
 
 The app needs **no administrator rights**.
 
@@ -141,6 +143,7 @@ pip install pyinstaller pillow
 pyinstaller --noconfirm --onefile --noconsole `
   --icon "assets\icon.ico" `
   --add-data "assets;assets" `
+  --add-data "platform-tools;platform-tools" `
   --name "SOS IP Changer" sos_ip_changer.py
 ```
 
@@ -150,7 +153,7 @@ The result is `dist\SOS IP Changer.exe`. Source runs directly too:
 python sos_ip_changer.py
 ```
 
-`assets\` must ship next to the script — the UI icons are loaded from it at runtime and baked into the exe by `--add-data`.
+`assets\` and `platform-tools\` must ship next to the script - the UI icons are loaded from it at runtime, and ADB is unpacked on first run. Both are baked into the exe by `--add-data`.
 
 ---
 
@@ -159,7 +162,8 @@ python sos_ip_changer.py
 | Symptom | Cause and fix |
 |---|---|
 | "Phone connected but unauthorized" | Unlock the phone and accept the USB debugging prompt |
-| "No phone found" | Charge-only cable, or `adb.exe` missing from `PATH` |
+| "No phone found" | Charge-only cable, USB debugging off, or the cable is in a charge-only port |
+| ADB behaves oddly after an update | Delete `%LOCALAPPDATA%\SOS IP\platform-tools` — it is re-extracted on the next run |
 | IP unchanged every time | Carrier is using CGNAT, or the phone is bridging another network — see below |
 | Hotspot disappears | The app re-enables data and waits up to 90 s; if it stays off, toggle the hotspot by hand |
 | Router tab: "Can't reach 192.168.x.x" | The PC is not on the router's network |

@@ -66,11 +66,30 @@ def resource_path(rel):
 
 # ---------------------------------------------------------------- adb
 
+def bundled_adb():
+    """Unpack the shipped platform-tools once: PyInstaller deletes its temp
+    folder on exit, which would leave a running adb server pointing at nothing."""
+    src = resource_path(os.path.join("platform-tools", "adb.exe"))
+    if not os.path.exists(src):
+        return None
+    dest = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "SOS IP", "platform-tools")
+    exe = os.path.join(dest, "adb.exe")
+    try:
+        if not os.path.exists(exe) or os.path.getsize(exe) != os.path.getsize(src):
+            os.makedirs(dest, exist_ok=True)
+            for name in ("adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll"):
+                shutil.copy2(resource_path(os.path.join("platform-tools", name)), os.path.join(dest, name))
+        return exe
+    except OSError:
+        return src
+
+
 def adb_path():
     found = shutil.which("adb")
     if found:
         return found
     candidates = [
+        bundled_adb(),
         os.path.join(os.path.dirname(sys.executable), "platform-tools", "adb.exe"),
         r"C:\Android\platform-tools\adb.exe",
         os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk", "platform-tools", "adb.exe"),
