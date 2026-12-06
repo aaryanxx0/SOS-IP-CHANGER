@@ -54,7 +54,7 @@ The app needs **no administrator rights**.
 1. On the phone: **Settings → About phone → tap Build number 7×**, then **Developer options → USB debugging**.
 2. Plug the phone in and tap **Allow** on the USB debugging prompt.
 3. Turn on the phone's hotspot and connect the PC to it.
-4. Run `SOS IP Changer.exe`.
+4. Run `SOS IP Changer.exe` — grab it from [**Releases**](../../releases/latest) if you don't have the repo cloned.
 5. Press **Change IP now** for a single rotation, or set an interval and press **Start**.
 
 A successful run looks like this:
